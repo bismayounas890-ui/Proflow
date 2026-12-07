@@ -138,6 +138,35 @@ app.patch('/api/tasks/:id/toggle', (req, res) => {
   writeDB(db);
   res.json(updatedTask);
 });
+app.put('/api/tasks/:id', (req, res) => {
+  const db = readDB();
+  let updatedTask = null;
+  db.tasks = db.tasks.map((t) => {
+    if (t.id === req.params.id) {
+      const nextPriority = req.body.priority || t.priority;
+      const nextDone = typeof req.body.done === 'boolean' ? req.body.done : t.done;
+      updatedTask = {
+        ...t,
+        title: req.body.title !== undefined ? req.body.title : t.title,
+        project: req.body.project !== undefined ? req.body.project : t.project,
+        priority: nextPriority,
+        done: nextDone,
+        badge: nextDone ? 'Done' : nextPriority,
+      };
+      return updatedTask;
+    }
+    return t;
+  });
+  writeDB(db);
+  res.json(updatedTask);
+});
+
+app.delete('/api/tasks/:id', (req, res) => {
+  const db = readDB();
+  db.tasks = db.tasks.filter((t) => t.id !== req.params.id);
+  writeDB(db);
+  res.json({ deleted: true, id: req.params.id });
+});
 
 app.put('/api/profile', (req, res) => {
   const db = readDB();
